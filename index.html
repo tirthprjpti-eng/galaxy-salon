@@ -13,3 +13,1817 @@
    GALAXY SALON — Single-file site
    Welcome / Home / Booking / Rewards
    Vanilla HTML + CSS + JS, localStorage persistence
+========================================================= */
+
+:root{
+  --bg-deep: #07060f;
+  --bg-navy: #0d0d1a;
+  --bg-elev: #11122a;
+
+  --purple-1: #7b2ff7;
+  --purple-2: #a855f7;
+  --lavender: #c084fc;
+  --magenta:  #e040fb;
+  --gold:     #f5d27a;
+  --silver:   #d6d6e0;
+
+  --text:        #f3f1ff;
+  --text-muted:  #b9b6d4;
+  --text-faint:  #7d7a9a;
+
+  --border:      rgba(192, 132, 252, 0.18);
+  --border-strong: rgba(192, 132, 252, 0.45);
+
+  --glass-bg:    rgba(20, 14, 38, 0.55);
+  --glass-bg-2:  rgba(28, 18, 56, 0.65);
+
+  --radius-sm: 8px;
+  --radius-md: 14px;
+  --radius-lg: 22px;
+
+  --shadow-glow: 0 0 24px rgba(168, 85, 247, 0.35);
+  --shadow-soft: 0 18px 60px -20px rgba(0, 0, 0, 0.7);
+
+  --font-serif: 'Cormorant Garamond', serif;
+  --font-sans:  'Inter', sans-serif;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; }
+body{
+  font-family: var(--font-sans);
+  background: var(--bg-deep);
+  color: var(--text);
+  overflow-x: hidden;
+  line-height: 1.5;
+  min-height: 100dvh;
+}
+img { max-width: 100%; display: block; }
+button { font-family: inherit; cursor: pointer; border: none; background: none; color: inherit; }
+input, select, textarea { font-family: inherit; }
+a { color: inherit; text-decoration: none; }
+
+/* ============== Cosmic background ============== */
+.cosmic-bg{
+  position: fixed; inset: 0; z-index: -2;
+  background:
+    radial-gradient(ellipse at 20% 10%, rgba(123,47,247,0.25), transparent 55%),
+    radial-gradient(ellipse at 80% 30%, rgba(224,64,251,0.18), transparent 50%),
+    radial-gradient(ellipse at 50% 90%, rgba(168,85,247,0.20), transparent 55%),
+    linear-gradient(180deg, #07060f 0%, #0a081a 50%, #050410 100%);
+}
+#starfield{
+  position: fixed; inset: 0; z-index: -1; pointer-events: none;
+}
+.aurora{
+  position: fixed; inset: -20% -10% auto -10%; height: 70vh; z-index: -1;
+  background: radial-gradient(ellipse at 30% 50%, rgba(168,85,247,0.18), transparent 60%),
+              radial-gradient(ellipse at 70% 40%, rgba(224,64,251,0.12), transparent 60%);
+  filter: blur(40px);
+  animation: drift 24s ease-in-out infinite alternate;
+}
+@keyframes drift{
+  0%   { transform: translate3d(-2%, 0, 0); }
+  100% { transform: translate3d(2%, 2%, 0); }
+}
+
+/* ============== Utility ============== */
+.glass{
+  background: var(--glass-bg);
+  backdrop-filter: blur(18px) saturate(140%);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-soft), inset 0 1px 0 rgba(255,255,255,0.04);
+}
+.glow-border{
+  box-shadow:
+    0 0 0 1px var(--border-strong),
+    0 0 20px rgba(168,85,247,0.25),
+    inset 0 0 30px rgba(123,47,247,0.08);
+}
+.serif { font-family: var(--font-serif); font-weight: 500; letter-spacing: 0.5px; }
+.eyebrow{
+  font-family: var(--font-sans);
+  text-transform: uppercase;
+  letter-spacing: 0.32em;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--lavender);
+}
+.container{
+  width: 100%;
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+/* ============== Buttons ============== */
+.btn{
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  padding: 14px 28px;
+  border-radius: 999px;
+  font-weight: 500;
+  font-size: 14px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  transition: all 0.3s ease;
+  position: relative;
+  white-space: nowrap;
+}
+.btn-primary{
+  background: linear-gradient(135deg, var(--purple-1), var(--magenta));
+  color: white;
+  box-shadow: 0 0 0 1px rgba(255,255,255,0.08), 0 8px 30px -8px rgba(168,85,247,0.7);
+}
+.btn-primary:hover{
+  transform: translateY(-2px);
+  box-shadow: 0 0 0 1px rgba(255,255,255,0.12), 0 12px 40px -8px rgba(224,64,251,0.85);
+}
+.btn-outline{
+  background: transparent;
+  border: 1px solid var(--border-strong);
+  color: var(--text);
+}
+.btn-outline:hover{
+  background: rgba(168,85,247,0.10);
+  border-color: var(--lavender);
+  box-shadow: var(--shadow-glow);
+}
+.btn-ghost{
+  padding: 10px 16px;
+  border-radius: 999px;
+  text-transform: none;
+  letter-spacing: 0.02em;
+  font-size: 14px;
+  color: var(--text-muted);
+}
+.btn-ghost:hover{ color: var(--text); background: rgba(168,85,247,0.08); }
+.btn:disabled{ opacity: 0.5; cursor: not-allowed; transform: none !important; }
+
+/* Glow pulse */
+@keyframes pulseGlow{
+  0%,100% { box-shadow: 0 0 0 1px rgba(255,255,255,0.08), 0 8px 30px -8px rgba(168,85,247,0.5); }
+  50%     { box-shadow: 0 0 0 1px rgba(255,255,255,0.12), 0 12px 40px -8px rgba(224,64,251,0.95); }
+}
+.btn-pulse{ animation: pulseGlow 2.4s ease-in-out infinite; }
+
+/* ============== Navbar ============== */
+.navbar{
+  position: fixed; top: 0; left: 0; right: 0; z-index: 50;
+  padding: 14px 0;
+  background: rgba(7, 6, 15, 0.55);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-bottom: 1px solid var(--border);
+  transition: all 0.3s ease;
+}
+.nav-inner{
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 16px;
+}
+.brand{
+  font-family: var(--font-serif);
+  font-size: 22px;
+  font-weight: 600;
+  display: inline-flex; align-items: center; gap: 8px;
+  color: var(--text);
+}
+.brand .star{ color: var(--lavender); text-shadow: 0 0 14px rgba(192,132,252,0.8); font-size: 18px;}
+.nav-links{
+  display: flex; align-items: center; gap: 6px;
+}
+.nav-link{
+  padding: 10px 14px;
+  border-radius: 999px;
+  font-size: 13px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  transition: all 0.25s ease;
+  position: relative;
+}
+.nav-link:hover{ color: var(--text); }
+.nav-link.active{
+  color: var(--text);
+}
+.nav-link.active::after{
+  content: ""; position: absolute; left: 14px; right: 14px; bottom: 4px;
+  height: 2px; border-radius: 2px;
+  background: linear-gradient(90deg, var(--purple-2), var(--magenta));
+  box-shadow: 0 0 10px var(--purple-2);
+}
+.nav-cta{ margin-left: 8px; padding: 10px 22px; font-size: 12px; }
+.nav-toggle{
+  display: none;
+  width: 42px; height: 42px;
+  border-radius: 12px;
+  align-items: center; justify-content: center;
+  border: 1px solid var(--border);
+  background: rgba(20,14,38,0.6);
+}
+.nav-toggle span{
+  width: 18px; height: 2px; background: var(--text); display: block;
+  position: relative;
+}
+.nav-toggle span::before, .nav-toggle span::after{
+  content: ""; position: absolute; left: 0; width: 18px; height: 2px; background: var(--text);
+}
+.nav-toggle span::before{ top: -6px; }
+.nav-toggle span::after{ top: 6px; }
+
+@media (max-width: 880px){
+  .nav-toggle{ display: inline-flex; }
+  .nav-links{
+    position: absolute; top: 100%; left: 0; right: 0;
+    flex-direction: column; align-items: stretch; gap: 0;
+    background: rgba(7, 6, 15, 0.96);
+    backdrop-filter: blur(18px);
+    border-bottom: 1px solid var(--border);
+    padding: 10px 16px 18px;
+    display: none;
+  }
+  .nav-links.open{ display: flex; }
+  .nav-link{ padding: 14px 10px; border-radius: 10px; }
+  .nav-link.active::after{ left: 10px; right: 10px; bottom: 8px; }
+  .nav-cta{ margin: 6px 0 0; align-self: flex-start; }
+}
+
+/* ============== Page wrappers ============== */
+.page{ display: none; min-height: 100dvh; }
+.page.active{ display: block; animation: pageFade 0.6s ease both; }
+@keyframes pageFade{
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: none; }
+}
+.page-with-nav{ padding-top: 96px; padding-bottom: 80px; }
+
+/* ============== Welcome page ============== */
+#welcome{
+  position: relative;
+  display: none;
+  min-height: 100dvh;
+  align-items: center; justify-content: center;
+  padding: 60px 24px;
+  text-align: center;
+  overflow: hidden;
+}
+#welcome.active{ display: flex; flex-direction: column; }
+.welcome-inner{ max-width: 760px; position: relative; z-index: 2;}
+.welcome-eyebrow{ margin-bottom: 18px; color: var(--gold);}
+.welcome-title{
+  font-family: var(--font-serif);
+  font-size: clamp(48px, 9vw, 110px);
+  font-weight: 500;
+  line-height: 1.05;
+  letter-spacing: 0.5px;
+  background: linear-gradient(180deg, #ffffff 0%, #d8c8ff 60%, #b48dff 100%);
+  -webkit-background-clip: text; background-clip: text;
+  color: transparent;
+  margin-bottom: 18px;
+  text-shadow: 0 0 60px rgba(168,85,247,0.3);
+}
+.welcome-quote{
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: clamp(18px, 2.4vw, 24px);
+  color: var(--text-muted);
+  max-width: 560px; margin: 0 auto 36px;
+  line-height: 1.55;
+}
+.welcome-divider{
+  width: 60px; height: 1px;
+  background: linear-gradient(90deg, transparent, var(--lavender), transparent);
+  margin: 0 auto 36px;
+}
+.welcome-cta-row{
+  display: flex; gap: 14px; justify-content: center; flex-wrap: wrap;
+}
+
+/* Welcome floating sparkles */
+.sparkle{
+  position: absolute; width: 4px; height: 4px;
+  background: white; border-radius: 50%;
+  box-shadow: 0 0 8px white, 0 0 18px rgba(192,132,252,0.7);
+  opacity: 0;
+  animation: sparkleFloat 6s ease-in-out infinite;
+}
+@keyframes sparkleFloat{
+  0%   { opacity: 0; transform: translateY(0) scale(0.6); }
+  20%  { opacity: 1; }
+  80%  { opacity: 1; }
+  100% { opacity: 0; transform: translateY(-80px) scale(1.2); }
+}
+
+/* ============== Home page ============== */
+.hero{
+  text-align: center;
+  padding: 60px 0 40px;
+}
+.hero h1{
+  font-family: var(--font-serif);
+  font-size: clamp(38px, 6vw, 70px);
+  line-height: 1.1;
+  margin-bottom: 18px;
+  background: linear-gradient(180deg, #ffffff, #c4a8ff);
+  -webkit-background-clip: text; background-clip: text;
+  color: transparent;
+}
+.hero p{
+  color: var(--text-muted);
+  font-size: clamp(15px, 2vw, 18px);
+  max-width: 560px; margin: 0 auto 32px;
+}
+.hero-ctas{ display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
+
+.section{ padding: 56px 0; }
+.section h2{
+  font-family: var(--font-serif);
+  font-size: clamp(28px, 4vw, 42px);
+  text-align: center;
+  margin-bottom: 8px;
+}
+.section .sub{
+  text-align: center; color: var(--text-muted); margin-bottom: 36px;
+  font-size: 15px;
+}
+
+.why-grid{
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px;
+}
+.why-card{
+  padding: 24px 20px;
+  text-align: center;
+  transition: transform 0.3s ease, border-color 0.3s ease;
+}
+.why-card:hover{ transform: translateY(-4px); border-color: var(--border-strong); }
+.why-icon{
+  width: 56px; height: 56px;
+  border-radius: 18px;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: linear-gradient(135deg, rgba(123,47,247,0.25), rgba(224,64,251,0.18));
+  color: var(--lavender);
+  margin-bottom: 14px;
+  box-shadow: inset 0 0 18px rgba(168,85,247,0.15);
+}
+.why-card h3{ font-family: var(--font-serif); font-size: 20px; margin-bottom: 6px; }
+.why-card p{ color: var(--text-muted); font-size: 13.5px; }
+@media (max-width: 800px){ .why-grid{ grid-template-columns: repeat(2,1fr); } }
+@media (max-width: 460px){ .why-grid{ grid-template-columns: 1fr; } }
+
+.svc-grid{
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px;
+}
+.svc-card{
+  padding: 28px 24px;
+  position: relative;
+  transition: transform 0.3s ease, border-color 0.3s ease;
+}
+.svc-card:hover{ transform: translateY(-6px); border-color: var(--border-strong); box-shadow: var(--shadow-soft), 0 0 30px rgba(168,85,247,0.25); }
+.svc-icon{
+  width: 60px; height: 60px;
+  border-radius: 18px;
+  background: linear-gradient(135deg, rgba(123,47,247,0.4), rgba(224,64,251,0.3));
+  display: inline-flex; align-items: center; justify-content: center;
+  color: white; margin-bottom: 18px;
+  box-shadow: 0 0 22px rgba(168,85,247,0.35);
+}
+.svc-card h3{ font-family: var(--font-serif); font-size: 24px; margin-bottom: 8px; }
+.svc-card p{ color: var(--text-muted); font-size: 14px; margin-bottom: 16px; }
+.svc-link{
+  font-size: 12px; letter-spacing: 0.2em; text-transform: uppercase;
+  color: var(--lavender); border-bottom: 1px solid transparent;
+  padding-bottom: 2px; transition: all 0.2s ease;
+}
+.svc-link:hover{ border-color: var(--lavender); color: var(--text); }
+@media (max-width: 800px){ .svc-grid{ grid-template-columns: 1fr; } }
+
+.test-grid{ display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+.test-card{ padding: 24px; }
+.test-stars{ color: var(--gold); letter-spacing: 4px; font-size: 16px; margin-bottom: 12px; }
+.test-text{ font-family: var(--font-serif); font-style: italic; font-size: 17px; color: var(--text); margin-bottom: 16px; }
+.test-name{ font-size: 13px; color: var(--text-muted); }
+.test-name strong{ color: var(--lavender); font-weight: 500; }
+@media (max-width: 800px){ .test-grid{ grid-template-columns: 1fr; } }
+
+/* Footer */
+.footer{
+  border-top: 1px solid var(--border);
+  padding: 44px 0 28px;
+  margin-top: 40px;
+}
+.footer-inner{ display: flex; flex-wrap: wrap; gap: 24px; justify-content: space-between; align-items: flex-start; }
+.footer-brand p{ color: var(--text-muted); font-size: 14px; max-width: 280px; margin-top: 8px; }
+.footer-cols{ display: flex; gap: 48px; flex-wrap: wrap; }
+.footer-col h4{ font-family: var(--font-serif); font-size: 16px; margin-bottom: 10px; color: var(--lavender); }
+.footer-col a{ display: block; color: var(--text-muted); font-size: 14px; padding: 4px 0; }
+.footer-col a:hover{ color: var(--text); }
+.footer-bottom{ text-align: center; color: var(--text-faint); font-size: 12px; margin-top: 28px; padding-top: 18px; border-top: 1px solid var(--border); }
+
+/* ============== Booking ============== */
+.booking-wrap{ display: grid; grid-template-columns: 1fr 340px; gap: 26px; }
+@media (max-width: 980px){ .booking-wrap{ grid-template-columns: 1fr; } }
+
+.steps{
+  display: flex; align-items: center; gap: 8px; margin-bottom: 28px;
+}
+.step{
+  flex: 1; display: flex; align-items: center; gap: 10px;
+  font-size: 12px; color: var(--text-muted);
+  text-transform: uppercase; letter-spacing: 0.16em;
+}
+.step .dot{
+  width: 30px; height: 30px; border-radius: 50%;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: rgba(20,14,38,0.6);
+  border: 1px solid var(--border);
+  font-weight: 600;
+}
+.step.active .dot{
+  background: linear-gradient(135deg, var(--purple-1), var(--magenta));
+  color: white;
+  border-color: transparent;
+  box-shadow: 0 0 16px rgba(168,85,247,0.6);
+}
+.step.complete .dot{
+  background: rgba(168,85,247,0.18);
+  border-color: var(--lavender);
+  color: var(--lavender);
+}
+.step.active, .step.complete{ color: var(--text); }
+.step-bar{
+  flex: 0 0 28px; height: 1px; background: var(--border); position: relative; top: 0;
+}
+.step-bar.complete{ background: linear-gradient(90deg, var(--purple-2), var(--magenta)); }
+@media (max-width: 600px){
+  .step .label{ display: none; }
+  .step{ flex: 0 0 auto; }
+  .steps{ justify-content: center; }
+  .step-bar{ flex: 1; }
+}
+
+.form-card{ padding: 32px; }
+.form-card h3{ font-family: var(--font-serif); font-size: 26px; margin-bottom: 22px; }
+.field{ margin-bottom: 18px; }
+.field label{ display: block; font-size: 12px; text-transform: uppercase; letter-spacing: 0.18em; color: var(--text-muted); margin-bottom: 8px; }
+.field .req{ color: var(--magenta); margin-left: 2px; }
+.field input, .field select, .field textarea{
+  width: 100%;
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: rgba(10,8,24,0.7);
+  border: 1px solid var(--border);
+  color: var(--text);
+  font-size: 14.5px;
+  transition: all 0.25s ease;
+}
+.field input::placeholder, .field textarea::placeholder{ color: var(--text-faint); }
+.field input:focus, .field select:focus, .field textarea:focus{
+  outline: none;
+  border-color: var(--lavender);
+  box-shadow: 0 0 0 3px rgba(192,132,252,0.18), 0 0 20px rgba(168,85,247,0.3);
+}
+.field textarea{ min-height: 110px; resize: vertical; }
+.field select{ appearance: none; background-image: linear-gradient(45deg, transparent 50%, var(--lavender) 50%), linear-gradient(135deg, var(--lavender) 50%, transparent 50%);
+  background-position: calc(100% - 20px) 18px, calc(100% - 14px) 18px; background-size: 6px 6px; background-repeat: no-repeat; padding-right: 40px;}
+.field .helper{ color: var(--text-faint); font-size: 12px; margin-top: 6px; }
+.field .error{
+  display: none; color: #ff8da6; font-size: 12.5px; margin-top: 6px;
+  text-shadow: 0 0 8px rgba(224,64,118,0.5);
+}
+.field.has-error .error{ display: block; }
+.field.has-error input, .field.has-error select, .field.has-error textarea{
+  border-color: rgba(255,80,120,0.65);
+  box-shadow: 0 0 0 3px rgba(255,80,120,0.15), 0 0 14px rgba(255,80,120,0.3);
+}
+
+.row{ display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+@media (max-width: 600px){ .row{ grid-template-columns: 1fr; } }
+
+.form-actions{ display: flex; justify-content: space-between; gap: 12px; margin-top: 12px; }
+
+.summary{
+  padding: 24px;
+  position: sticky; top: 110px;
+  align-self: start;
+}
+.summary h4{ font-family: var(--font-serif); font-size: 22px; margin-bottom: 4px; }
+.summary .sub{ color: var(--text-muted); font-size: 13px; margin-bottom: 18px; }
+.summary-row{ display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px dashed var(--border); font-size: 13.5px; }
+.summary-row:last-child{ border-bottom: none; }
+.summary-row .k{ color: var(--text-faint); text-transform: uppercase; letter-spacing: 0.14em; font-size: 11px; }
+.summary-row .v{ color: var(--text); text-align: right; max-width: 60%; word-break: break-word; }
+.summary-empty{ color: var(--text-faint); font-style: italic; padding: 8px 0;}
+
+/* ============== Modal ============== */
+.modal-backdrop{
+  position: fixed; inset: 0; z-index: 100;
+  background: rgba(5,4,12,0.78);
+  backdrop-filter: blur(8px);
+  display: none;
+  align-items: center; justify-content: center;
+  padding: 24px;
+}
+.modal-backdrop.open{ display: flex; animation: fadeIn 0.3s ease; }
+.modal{
+  max-width: 520px; width: 100%;
+  padding: 36px 30px;
+  text-align: center;
+  position: relative;
+}
+.modal h3{ font-family: var(--font-serif); font-size: 28px; margin: 16px 0 8px; }
+.modal p{ color: var(--text-muted); font-size: 14.5px; margin-bottom: 18px; }
+.modal-summary{
+  text-align: left; padding: 16px 18px; margin: 20px 0;
+  background: rgba(10,8,24,0.6);
+  border-radius: 14px; border: 1px solid var(--border);
+}
+.modal-summary .summary-row .v{ max-width: 60%; }
+.modal-actions{ display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+
+.checkmark{
+  width: 80px; height: 80px;
+  border-radius: 50%;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: radial-gradient(circle, rgba(168,85,247,0.4), rgba(168,85,247,0.05));
+  border: 2px solid var(--lavender);
+  box-shadow: 0 0 30px rgba(192,132,252,0.7), inset 0 0 20px rgba(192,132,252,0.3);
+  animation: pop 0.5s ease, glowSpin 4s linear infinite;
+  margin: 0 auto;
+}
+.checkmark svg{ width: 36px; height: 36px; stroke: var(--lavender); fill: none; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 60; stroke-dashoffset: 60; animation: drawCheck 0.6s 0.3s ease forwards; }
+@keyframes drawCheck{ to { stroke-dashoffset: 0; } }
+@keyframes pop{ 0%{ transform: scale(0.4); opacity: 0;} 100%{ transform: scale(1); opacity: 1;} }
+@keyframes glowSpin{
+  0%,100% { box-shadow: 0 0 30px rgba(192,132,252,0.7), inset 0 0 20px rgba(192,132,252,0.3); }
+  50%     { box-shadow: 0 0 50px rgba(224,64,251,0.85), inset 0 0 25px rgba(224,64,251,0.45); }
+}
+@keyframes fadeIn{ from{ opacity: 0; } to{ opacity: 1; } }
+
+/* ============== Rewards ============== */
+.lookup-card{ padding: 30px; text-align: center; max-width: 520px; margin: 0 auto;}
+.lookup-card h3{ font-family: var(--font-serif); font-size: 26px; margin-bottom: 8px;}
+.lookup-card p{ color: var(--text-muted); font-size: 14px; margin-bottom: 22px;}
+.lookup-row{ display: flex; gap: 10px; flex-direction: column; }
+.divider{ display: flex; align-items: center; gap: 12px; color: var(--text-faint); margin: 18px 0; font-size: 12px; letter-spacing: 0.3em;}
+.divider::before, .divider::after{ content: ""; flex: 1; height: 1px; background: var(--border);}
+
+.create-form{ display: none; margin-top: 14px; text-align: left; }
+.create-form.open{ display: block; }
+
+.stamp-card{
+  position: relative;
+  padding: 32px 28px;
+  background:
+    radial-gradient(circle at 20% 20%, rgba(192,132,252,0.18), transparent 55%),
+    linear-gradient(135deg, rgba(28,18,56,0.85), rgba(15,10,32,0.85));
+  border: 1px solid var(--border-strong);
+  border-radius: 24px;
+  box-shadow: 0 0 30px rgba(168,85,247,0.25), inset 0 0 40px rgba(123,47,247,0.08);
+  overflow: hidden;
+}
+.stamp-card::before{
+  content: ""; position: absolute; inset: 0;
+  background: radial-gradient(circle at 80% 90%, rgba(224,64,251,0.18), transparent 50%);
+  pointer-events: none;
+}
+.card-header{ display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; margin-bottom: 24px; flex-wrap: wrap;}
+.card-brand{ display: flex; align-items: center; gap: 10px;}
+.card-brand .star{ color: var(--lavender); font-size: 20px; text-shadow: 0 0 12px var(--lavender);}
+.card-brand .name{ font-family: var(--font-serif); font-size: 22px;}
+.card-meta .id{ font-family: 'Inter', monospace; font-size: 12px; color: var(--text-muted); letter-spacing: 0.18em; text-transform: uppercase;}
+.card-meta .holder{ font-family: var(--font-serif); font-size: 18px; text-align: right; }
+
+.tier-badge{
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 6px 12px; border-radius: 999px;
+  font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase;
+  border: 1px solid var(--border);
+  margin-top: 6px;
+}
+.tier-badge .star{ font-size: 12px; }
+.tier-badge.tier-stardust{ color: var(--silver); border-color: rgba(214,214,224,0.45); box-shadow: 0 0 12px rgba(214,214,224,0.25);}
+.tier-badge.tier-stardust .star{ color: var(--silver); }
+.tier-badge.tier-nebula{ color: var(--lavender); border-color: var(--border-strong); box-shadow: 0 0 16px rgba(168,85,247,0.4);}
+.tier-badge.tier-nebula .star{ color: var(--lavender); }
+.tier-badge.tier-elite{ color: var(--gold); border-color: rgba(245,210,122,0.6); box-shadow: 0 0 18px rgba(245,210,122,0.45);}
+.tier-badge.tier-elite .star{ color: var(--gold); }
+
+.stamp-grid{
+  display: grid;
+  grid-template-columns: repeat(10, 1fr);
+  gap: 12px;
+  margin: 20px 0 14px;
+}
+@media (max-width: 600px){ .stamp-grid{ grid-template-columns: repeat(5, 1fr); } }
+
+.stamp{
+  aspect-ratio: 1 / 1;
+  border-radius: 50%;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: rgba(10,8,24,0.6);
+  border: 1px dashed rgba(192,132,252,0.3);
+  color: rgba(192,132,252,0.4);
+  font-size: 18px;
+  position: relative;
+  transition: all 0.4s ease;
+}
+.stamp.filled{
+  background: radial-gradient(circle, rgba(168,85,247,0.45), rgba(123,47,247,0.15));
+  border: 1px solid var(--lavender);
+  color: var(--lavender);
+  text-shadow: 0 0 14px var(--lavender);
+  box-shadow: 0 0 16px rgba(168,85,247,0.55), inset 0 0 12px rgba(192,132,252,0.3);
+  animation: shimmer 2.6s ease-in-out infinite;
+}
+@keyframes shimmer{
+  0%,100% { box-shadow: 0 0 16px rgba(168,85,247,0.55), inset 0 0 12px rgba(192,132,252,0.3); }
+  50%     { box-shadow: 0 0 26px rgba(224,64,251,0.8),  inset 0 0 18px rgba(224,64,251,0.45); }
+}
+
+.progress{
+  height: 8px; border-radius: 999px;
+  background: rgba(10,8,24,0.7);
+  border: 1px solid var(--border);
+  overflow: hidden;
+  margin-top: 10px;
+}
+.progress-fill{
+  height: 100%; width: 0;
+  background: linear-gradient(90deg, var(--purple-1), var(--magenta));
+  box-shadow: 0 0 12px rgba(168,85,247,0.7);
+  transition: width 0.6s ease;
+}
+.progress-text{ font-size: 12px; color: var(--text-muted); margin-top: 8px; text-align: right; letter-spacing: 0.16em; text-transform: uppercase;}
+
+.tiers-grid{
+  display: grid; grid-template-columns: repeat(3,1fr); gap: 18px;
+  margin: 36px 0 24px;
+}
+@media (max-width: 800px){ .tiers-grid{ grid-template-columns: 1fr; } }
+.tier-card{
+  padding: 22px 20px;
+  text-align: center;
+  position: relative;
+  transition: all 0.3s ease;
+  opacity: 0.55;
+}
+.tier-card.unlocked{ opacity: 1; }
+.tier-card.current{
+  border-color: var(--border-strong);
+  box-shadow: 0 0 24px rgba(168,85,247,0.3);
+  transform: translateY(-4px);
+}
+.tier-card .star-big{ font-size: 26px; display: block; margin-bottom: 6px; }
+.tier-card.tier-stardust .star-big{ color: var(--silver); text-shadow: 0 0 14px var(--silver);}
+.tier-card.tier-nebula .star-big{ color: var(--lavender); text-shadow: 0 0 14px var(--lavender);}
+.tier-card.tier-elite .star-big{ color: var(--gold); text-shadow: 0 0 14px var(--gold);}
+.tier-card h4{ font-family: var(--font-serif); font-size: 22px; margin-bottom: 4px; }
+.tier-card .req{ color: var(--text-faint); font-size: 12px; text-transform: uppercase; letter-spacing: 0.18em; margin-bottom: 10px;}
+.tier-card .reward{ color: var(--text-muted); font-size: 14px; }
+.tier-card .lock{ font-size: 11px; color: var(--text-faint); margin-top: 10px; letter-spacing: 0.18em; text-transform: uppercase;}
+
+.history{ padding: 24px; margin-top: 24px; }
+.history h4{ font-family: var(--font-serif); font-size: 22px; margin-bottom: 16px;}
+.timeline{ position: relative; padding-left: 28px;}
+.timeline::before{
+  content: ""; position: absolute; left: 8px; top: 6px; bottom: 6px;
+  width: 2px;
+  background: linear-gradient(180deg, var(--purple-2), var(--magenta));
+  box-shadow: 0 0 10px rgba(168,85,247,0.6);
+}
+.timeline-item{ position: relative; padding: 10px 0 18px; }
+.timeline-item::before{
+  content: "✦"; position: absolute; left: -28px; top: 10px;
+  width: 18px; height: 18px;
+  display: inline-flex; align-items: center; justify-content: center;
+  font-size: 12px;
+  color: var(--lavender);
+  background: var(--bg-deep);
+  border-radius: 50%;
+  text-shadow: 0 0 10px var(--lavender);
+}
+.timeline-item .date{ font-size: 12px; color: var(--text-faint); text-transform: uppercase; letter-spacing: 0.16em;}
+.timeline-item .svc{ font-family: var(--font-serif); font-size: 17px; }
+.empty-history{ color: var(--text-faint); font-style: italic; padding: 8px 0;}
+
+.refer-card{ padding: 26px; margin-top: 28px; text-align: center; }
+.refer-card h4{ font-family: var(--font-serif); font-size: 22px; margin-bottom: 6px; }
+.refer-card p{ color: var(--text-muted); margin-bottom: 16px; font-size: 14px;}
+.refer-code{
+  display: inline-block;
+  font-family: monospace, 'Inter';
+  background: rgba(10,8,24,0.7);
+  border: 1px dashed var(--border-strong);
+  border-radius: 12px;
+  padding: 10px 18px;
+  letter-spacing: 0.24em;
+  color: var(--lavender);
+  margin-bottom: 16px;
+}
+.refer-actions{ display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+
+.redeem-row{ text-align: center; margin-top: 24px; }
+
+/* Confetti / sparkle burst */
+.burst{
+  position: fixed; inset: 0; pointer-events: none; z-index: 200; display: none;
+}
+.burst.active{ display: block; }
+.burst .b{
+  position: absolute; width: 8px; height: 8px;
+  background: var(--lavender);
+  border-radius: 50%;
+  box-shadow: 0 0 12px var(--lavender);
+  animation: burstAnim 1.4s ease-out forwards;
+}
+@keyframes burstAnim{
+  0%   { transform: translate(0,0) scale(1); opacity: 1; }
+  100% { transform: translate(var(--tx,0), var(--ty,0)) scale(0.4); opacity: 0; }
+}
+
+/* Toast */
+.toast{
+  position: fixed; bottom: 32px; left: 50%; transform: translateX(-50%) translateY(40px);
+  padding: 12px 20px; border-radius: 999px;
+  background: rgba(20,14,38,0.95); border: 1px solid var(--border-strong);
+  color: var(--text); font-size: 13.5px; letter-spacing: 0.06em;
+  box-shadow: 0 0 24px rgba(168,85,247,0.4);
+  opacity: 0; transition: all 0.4s ease;
+  z-index: 150;
+  pointer-events: none;
+}
+.toast.show{ opacity: 1; transform: translateX(-50%) translateY(0); }
+
+/* Hide-on-mobile / show-on-mobile helpers */
+@media (max-width: 980px){
+  .hide-md{ display: none !important; }
+}
+</style>
+</head>
+
+<body>
+
+<!-- Cosmic background layers -->
+<div class="cosmic-bg" aria-hidden="true"></div>
+<div class="aurora" aria-hidden="true"></div>
+<canvas id="starfield" aria-hidden="true"></canvas>
+
+<!-- ============== NAVBAR ============== -->
+<nav class="navbar" id="navbar" style="display:none;">
+  <div class="container nav-inner">
+    <a href="#home" class="brand" data-route="home">
+      <span class="star">✦</span> Galaxy Salon
+    </a>
+    <button class="nav-toggle" id="navToggle" aria-label="Open menu"><span></span></button>
+    <div class="nav-links" id="navLinks">
+      <a href="#home" class="nav-link" data-route="home">Home</a>
+      <a href="#booking" class="nav-link" data-route="booking">Booking</a>
+      <a href="#rewards" class="nav-link" data-route="rewards">Rewards</a>
+      <a href="#welcome" class="nav-link" data-route="welcome">Welcome</a>
+      <a href="#booking" class="btn btn-primary nav-cta btn-pulse">Book Now</a>
+    </div>
+  </div>
+</nav>
+
+<!-- ============== WELCOME ============== -->
+<section id="welcome" class="page active" aria-label="Welcome">
+  <div class="welcome-inner">
+    <p class="eyebrow welcome-eyebrow">A Celestial Journey</p>
+    <h1 class="welcome-title">Galaxy Salon</h1>
+    <div class="welcome-divider"></div>
+    <p class="welcome-quote">"We are all made of stardust — let us shape yours into something extraordinary."</p>
+    <div class="welcome-cta-row">
+      <a href="#home" class="btn btn-primary btn-pulse" data-route="home">Enter the Galaxy</a>
+      <a href="#booking" class="btn btn-outline" data-route="booking">Book an Appointment</a>
+    </div>
+  </div>
+  <!-- Floating sparkles -->
+  <div id="welcomeSparkles" aria-hidden="true"></div>
+</section>
+
+<!-- ============== HOME ============== -->
+<section id="home" class="page page-with-nav" aria-label="Home">
+  <div class="container">
+
+    <div class="hero">
+      <p class="eyebrow" style="margin-bottom:14px;">Welcome to Galaxy Salon</p>
+      <h1>Where Beauty Meets the Universe</h1>
+      <p>Step into a world of luxury, style, and transformation. Each visit is a journey across our cosmos of care.</p>
+      <div class="hero-ctas">
+        <a href="#booking" class="btn btn-primary btn-pulse" data-route="booking">Book an Appointment</a>
+        <a href="#services" class="btn btn-outline">Explore Services</a>
+      </div>
+    </div>
+
+    <!-- Why Choose Us -->
+    <div class="section">
+      <div class="why-grid">
+        <div class="glass why-card">
+          <div class="why-icon">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 2l2.39 6.95H22l-5.8 4.21 2.2 6.84L12 15.9l-6.4 4.1 2.2-6.84L2 8.95h7.61L12 2z"/></svg>
+          </div>
+          <h3>Expert Stylists</h3>
+          <p>A team of celestial artists trained in modern and timeless techniques.</p>
+        </div>
+        <div class="glass why-card">
+          <div class="why-icon">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M20 6L9 17l-5-5"/></svg>
+          </div>
+          <h3>Premium Products</h3>
+          <p>Hand-picked salon-grade products gentle on you, beautiful for results.</p>
+        </div>
+        <div class="glass why-card">
+          <div class="why-icon">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 12l2 2 4-4M3 18l2 2 4-4M13 6h8M13 12h8M13 18h8"/></svg>
+          </div>
+          <h3>Relaxing Ambience</h3>
+          <p>Velvet light, soft music, and a hush that lets the world wait outside.</p>
+        </div>
+        <div class="glass why-card">
+          <div class="why-icon">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><path d="M9 12l2 2 4-4"/></svg>
+          </div>
+          <h3>100% Satisfaction</h3>
+          <p>If something is not perfect, we make it right. Always.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Featured Services -->
+    <div class="section" id="services">
+      <h2>Featured Services</h2>
+      <p class="sub">Our most loved transformations.</p>
+      <div class="svc-grid">
+        <div class="glass svc-card">
+          <div class="svc-icon">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M6 2c4 4 4 10 0 14M18 2c-4 4-4 10 0 14M12 14c-2 4-2 6-2 8M12 14c2 4 2 6 2 8"/></svg>
+          </div>
+          <h3>Hair Styling</h3>
+          <p>From precision cuts to runway-ready blowouts, designed around your face shape.</p>
+          <a href="#booking" class="svc-link" data-route="booking">Book Now →</a>
+        </div>
+        <div class="glass svc-card">
+          <div class="svc-icon">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><path d="M8 14s1.5 2 4 2 4-2 4-2M9 9h.01M15 9h.01"/></svg>
+          </div>
+          <h3>Skin Care</h3>
+          <p>Bespoke facials that leave your skin glowing like the morning star.</p>
+          <a href="#booking" class="svc-link" data-route="booking">Book Now →</a>
+        </div>
+        <div class="glass svc-card">
+          <div class="svc-icon">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 3l3 18M19 3l-3 18M5 7h14M7 11h10"/></svg>
+          </div>
+          <h3>Nail Art</h3>
+          <p>Galaxy-inspired manicures with shimmer, sparkle, and storybook detail.</p>
+          <a href="#booking" class="svc-link" data-route="booking">Book Now →</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Testimonials -->
+    <div class="section">
+      <h2>Loved By Our Stargazers</h2>
+      <p class="sub">Real words from our cosmic family.</p>
+      <div class="test-grid">
+        <div class="glass test-card">
+          <div class="test-stars">★★★★★</div>
+          <p class="test-text">"It is not a salon. It is a sanctuary. I left feeling like a different version of myself."</p>
+          <p class="test-name"><strong>Aanya R.</strong> · Color & Cut</p>
+        </div>
+        <div class="glass test-card">
+          <div class="test-stars">★★★★★</div>
+          <p class="test-text">"Bridal package was unforgettable. The detail, the calm, the result — perfection."</p>
+          <p class="test-name"><strong>Priya M.</strong> · Bridal Package</p>
+        </div>
+        <div class="glass test-card">
+          <div class="test-stars">★★★★★</div>
+          <p class="test-text">"I have collected eight stamps and counting. My favourite ritual of the month."</p>
+          <p class="test-name"><strong>Reena K.</strong> · Skin Care</p>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <div class="brand"><span class="star">✦</span> Galaxy Salon</div>
+        <p>Where beauty meets the universe. A boutique studio crafting celestial experiences.</p>
+      </div>
+      <div class="footer-cols">
+        <div class="footer-col">
+          <h4>Explore</h4>
+          <a href="#home" data-route="home">Home</a>
+          <a href="#booking" data-route="booking">Booking</a>
+          <a href="#rewards" data-route="rewards">Rewards</a>
+        </div>
+        <div class="footer-col">
+          <h4>Visit</h4>
+          <a href="#">Mon — Sat: 10am — 8pm</a>
+          <a href="#">Sun: by appointment</a>
+          <a href="#">hello@galaxysalon.studio</a>
+        </div>
+      </div>
+    </div>
+    <div class="container footer-bottom">© <span id="year"></span> Galaxy Salon. All rights reserved.</div>
+  </footer>
+</section>
+
+<!-- ============== BOOKING ============== -->
+<section id="booking" class="page page-with-nav" aria-label="Book an appointment">
+  <div class="container">
+    <div class="hero">
+      <p class="eyebrow" style="margin-bottom:14px;">Reserve Your Visit</p>
+      <h1>Book Your Galaxy Experience</h1>
+      <p>Reserve your spot and let us transform you.</p>
+    </div>
+
+    <div class="booking-wrap">
+      <div class="glass form-card glow-border">
+        <!-- Steps indicator -->
+        <div class="steps" id="steps">
+          <div class="step active" data-step="1"><span class="dot">1</span><span class="label">Personal Info</span></div>
+          <div class="step-bar"></div>
+          <div class="step" data-step="2"><span class="dot">2</span><span class="label">Service Details</span></div>
+          <div class="step-bar"></div>
+          <div class="step" data-step="3"><span class="dot">3</span><span class="label">Date & Time</span></div>
+          <div class="step-bar"></div>
+          <div class="step" data-step="4"><span class="dot">4</span><span class="label">Confirm</span></div>
+        </div>
+
+        <form id="bookingForm" novalidate>
+
+          <!-- STEP 1 -->
+          <div class="step-panel" data-panel="1">
+            <h3>Personal Information</h3>
+            <div class="field" data-field="fullName">
+              <label>Full Name<span class="req">*</span></label>
+              <input name="fullName" type="text" placeholder="Your Full Name" autocomplete="name" />
+              <div class="error">Please enter your full name.</div>
+            </div>
+            <div class="row">
+              <div class="field" data-field="phone">
+                <label>Mobile Number<span class="req">*</span></label>
+                <input name="phone" type="tel" placeholder="10-digit phone number" inputmode="numeric" maxlength="10" />
+                <div class="error">Mobile number must be exactly 10 digits.</div>
+              </div>
+              <div class="field" data-field="email">
+                <label>Email Address<span class="req">*</span></label>
+                <input name="email" type="email" placeholder="your@email.com" autocomplete="email" />
+                <div class="error">Please enter a valid email address.</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- STEP 2 -->
+          <div class="step-panel" data-panel="2" style="display:none;">
+            <h3>Service Details</h3>
+            <div class="field" data-field="service">
+              <label>Select Service<span class="req">*</span></label>
+              <select name="service">
+                <option value="">— Choose a service —</option>
+                <option>Hair Styling</option>
+                <option>Hair Coloring</option>
+                <option>Hair Spa & Treatment</option>
+                <option>Skin Care & Facial</option>
+                <option>Manicure & Nail Art</option>
+                <option>Pedicure</option>
+                <option>Bridal Package</option>
+                <option>Full Body Waxing</option>
+                <option>Eyebrow & Lash Styling</option>
+                <option>Makeup Session</option>
+              </select>
+              <div class="error">Please select a service.</div>
+            </div>
+            <div class="field" data-field="stylist">
+              <label>Preferred Stylist<span class="req">*</span></label>
+              <select name="stylist">
+                <option value="">— Choose a stylist —</option>
+                <option>No Preference</option>
+                <option>Stylist Aanya</option>
+                <option>Stylist Priya</option>
+                <option>Stylist Reena</option>
+                <option>Stylist Meena</option>
+              </select>
+              <div class="error">Please choose a stylist.</div>
+            </div>
+            <div class="field" data-field="notes">
+              <label>Special Requests / Notes</label>
+              <textarea name="notes" placeholder="Any special requests or preferences..."></textarea>
+            </div>
+          </div>
+
+          <!-- STEP 3 -->
+          <div class="step-panel" data-panel="3" style="display:none;">
+            <h3>Date & Time</h3>
+            <div class="row">
+              <div class="field" data-field="date">
+                <label>Appointment Date<span class="req">*</span></label>
+                <input name="date" type="date" />
+                <div class="error">Please choose a future date.</div>
+              </div>
+              <div class="field" data-field="time">
+                <label>Preferred Time Slot<span class="req">*</span></label>
+                <select name="time">
+                  <option value="">— Choose a time —</option>
+                  <option>10:00 AM</option>
+                  <option>11:00 AM</option>
+                  <option>12:00 PM</option>
+                  <option>1:00 PM</option>
+                  <option>2:00 PM</option>
+                  <option>3:00 PM</option>
+                  <option>4:00 PM</option>
+                  <option>5:00 PM</option>
+                  <option>6:00 PM</option>
+                  <option>7:00 PM</option>
+                </select>
+                <div class="error">Please choose a time slot.</div>
+              </div>
+            </div>
+            <div class="field" data-field="loyaltyId">
+              <label>Loyalty ID (Optional)</label>
+              <input name="loyaltyId" type="text" placeholder="Enter your Stamp Card ID to link this visit" />
+              <div class="helper">Don't have one? A card will be created automatically after booking.</div>
+            </div>
+          </div>
+
+          <!-- STEP 4 -->
+          <div class="step-panel" data-panel="4" style="display:none;">
+            <h3>Confirm Your Booking</h3>
+            <div id="confirmSummary" class="modal-summary"></div>
+            <p style="color:var(--text-muted); font-size:13px; margin-bottom:16px;">
+              Double-check your details. A celestial confirmation awaits.
+            </p>
+          </div>
+
+          <div class="form-actions">
+            <button type="button" class="btn btn-outline" id="backBtn" disabled>Back</button>
+            <div style="flex:1"></div>
+            <button type="button" class="btn btn-primary" id="nextBtn">Continue</button>
+            <button type="submit" class="btn btn-primary btn-pulse" id="confirmBtn" style="display:none;">Confirm Booking</button>
+          </div>
+
+        </form>
+      </div>
+
+      <!-- Summary Sidebar -->
+      <aside class="glass summary">
+        <h4><span style="color:var(--lavender);">✦</span> Appointment Summary</h4>
+        <p class="sub">Updates as you fill the form.</p>
+        <div id="liveSummary"></div>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<!-- ============== REWARDS ============== -->
+<section id="rewards" class="page page-with-nav" aria-label="Galaxy rewards">
+  <div class="container">
+    <div class="hero">
+      <p class="eyebrow" style="margin-bottom:14px;">Loyalty Program</p>
+      <h1>Your Galaxy Rewards</h1>
+      <p>Every visit brings you closer to a universe of rewards.</p>
+    </div>
+
+    <!-- Lookup Panel -->
+    <div class="glass lookup-card glow-border" id="lookupPanel">
+      <h3>Find Your Stamp Card</h3>
+      <p>Enter your Card ID or registered mobile number.</p>
+      <div class="lookup-row">
+        <input id="lookupInput" class="lookup-input" type="text" placeholder="GSC-XXXXX or 10-digit mobile" style="
+          width:100%; padding:14px 16px; border-radius:12px;
+          background: rgba(10,8,24,0.7); border: 1px solid var(--border);
+          color: var(--text); font-size: 14.5px;
+        " />
+        <button class="btn btn-primary btn-pulse" id="findBtn">Find My Card</button>
+      </div>
+      <div id="lookupMsg" style="margin-top:10px; color:#ff9eb1; font-size:13px; min-height:18px;"></div>
+      <div class="divider">OR</div>
+      <button class="btn btn-outline" id="newCardToggle">Create a New Stamp Card</button>
+
+      <div class="create-form" id="createForm">
+        <div class="field" style="margin-top:18px;">
+          <label>Your Name</label>
+          <input id="newName" type="text" placeholder="Your Full Name" />
+        </div>
+        <div class="field">
+          <label>Mobile Number</label>
+          <input id="newPhone" type="tel" placeholder="10-digit phone number" maxlength="10" />
+        </div>
+        <button class="btn btn-primary" id="createBtn" style="width:100%;">Create My Card</button>
+      </div>
+    </div>
+
+    <!-- Card Display -->
+    <div id="cardDisplay" style="display:none;">
+      <div class="stamp-card" id="stampCard">
+        <div class="card-header">
+          <div class="card-brand">
+            <span class="star">✦</span>
+            <div>
+              <div class="name">Galaxy Salon</div>
+              <div style="font-size:11px; color:var(--text-faint); letter-spacing:0.18em; text-transform:uppercase;">Loyalty Card</div>
+            </div>
+          </div>
+          <div class="card-meta">
+            <div class="id" id="cardId">GSC-00000</div>
+            <div class="holder" id="cardHolder">Member Name</div>
+            <span class="tier-badge" id="tierBadge"><span class="star">✦</span><span id="tierLabel">Stardust</span></span>
+          </div>
+        </div>
+
+        <div class="stamp-grid" id="stampGrid"></div>
+
+        <div class="progress"><div class="progress-fill" id="progressFill"></div></div>
+        <div class="progress-text" id="progressText">0 / 10 visits completed</div>
+
+        <div class="redeem-row">
+          <button class="btn btn-primary btn-pulse" id="redeemBtn">Redeem Your Reward</button>
+        </div>
+      </div>
+
+      <!-- Tiers -->
+      <div class="tiers-grid">
+        <div class="glass tier-card tier-stardust" data-tier="stardust">
+          <span class="star-big">✦</span>
+          <h4>Stardust</h4>
+          <div class="req">0 — 3 stamps</div>
+          <div class="reward">Welcome gift: 10% off your next visit.</div>
+          <div class="lock"></div>
+        </div>
+        <div class="glass tier-card tier-nebula" data-tier="nebula">
+          <span class="star-big">✦</span>
+          <h4>Nebula</h4>
+          <div class="req">4 — 7 stamps</div>
+          <div class="reward">20% off + complimentary hair wash.</div>
+          <div class="lock"></div>
+        </div>
+        <div class="glass tier-card tier-elite" data-tier="elite">
+          <span class="star-big">✦</span>
+          <h4>Galaxy Elite</h4>
+          <div class="req">8 — 10 stamps</div>
+          <div class="reward">Free signature service of your choice.</div>
+          <div class="lock"></div>
+        </div>
+      </div>
+
+      <!-- History -->
+      <div class="glass history">
+        <h4>Visit History</h4>
+        <div class="timeline" id="timeline"></div>
+      </div>
+
+      <!-- Refer -->
+      <div class="glass refer-card">
+        <h4>Refer a Friend</h4>
+        <p>Refer a friend and both of you earn a bonus stamp.</p>
+        <div class="refer-code" id="referCode">REF-XXXXX</div>
+        <div class="refer-actions">
+          <button class="btn btn-primary" id="shareWaBtn">Share via WhatsApp</button>
+          <button class="btn btn-outline" id="copyLinkBtn">Copy Link</button>
+        </div>
+      </div>
+
+      <div style="text-align:center; margin-top:28px;">
+        <button class="btn btn-ghost" id="switchCardBtn">Switch / Find Another Card</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============== Confirmation Modal (Booking) ============== -->
+<div class="modal-backdrop" id="confirmModal" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+  <div class="modal glass glow-border">
+    <div class="checkmark" aria-hidden="true">
+      <svg viewBox="0 0 24 24"><path d="M5 12l5 5L20 7"/></svg>
+    </div>
+    <h3 id="confirmTitle">Your appointment has been confirmed!</h3>
+    <p>We will see you soon at Galaxy Salon.</p>
+    <div class="modal-summary" id="modalSummary"></div>
+    <div class="modal-actions">
+      <a href="#rewards" class="btn btn-primary" data-route="rewards" id="viewCardBtn">View My Stamp Card</a>
+      <button class="btn btn-outline" id="bookAnotherBtn">Book Another</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============== Redemption Modal ============== -->
+<div class="modal-backdrop" id="redeemModal" role="dialog" aria-modal="true">
+  <div class="modal glass glow-border">
+    <div class="checkmark" aria-hidden="true">
+      <svg viewBox="0 0 24 24"><path d="M12 2l3 7 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1 3-7z"/></svg>
+    </div>
+    <h3 id="redeemTitle">Reward Unlocked</h3>
+    <p id="redeemReward">— reward —</p>
+    <div class="modal-summary" style="text-align:center;">
+      <div style="font-size:11px; letter-spacing:0.24em; text-transform:uppercase; color:var(--text-faint); margin-bottom:8px;">Redemption Code</div>
+      <div id="redeemCode" style="font-family:monospace; font-size:22px; letter-spacing:0.18em; color:var(--lavender); text-shadow:0 0 12px var(--lavender);">GALAXY-XXXX</div>
+    </div>
+    <p style="font-size:13px; color:var(--text-muted);">Show this code at the salon counter to redeem.</p>
+    <div class="modal-actions">
+      <button class="btn btn-primary" id="redeemConfirmBtn">Confirm Redemption</button>
+      <button class="btn btn-outline" id="redeemCancelBtn">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- Tier-up Burst -->
+<div class="burst" id="burst" aria-hidden="true"></div>
+
+<!-- Toast -->
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+/* =========================================================
+   GALAXY SALON — JavaScript
+========================================================= */
+
+/* ---------- Year ---------- */
+document.getElementById('year').textContent = new Date().getFullYear();
+
+/* ---------- Starfield canvas ---------- */
+(function starfield(){
+  const canvas = document.getElementById('starfield');
+  const ctx = canvas.getContext('2d');
+  let stars = [], w=0, h=0;
+  function resize(){
+    w = canvas.width = window.innerWidth * devicePixelRatio;
+    h = canvas.height = window.innerHeight * devicePixelRatio;
+    canvas.style.width = window.innerWidth + 'px';
+    canvas.style.height = window.innerHeight + 'px';
+    const count = Math.floor((window.innerWidth * window.innerHeight) / 6000);
+    stars = Array.from({length: count}, () => ({
+      x: Math.random() * w,
+      y: Math.random() * h,
+      r: Math.random() * 1.4 * devicePixelRatio + 0.3,
+      a: Math.random(),
+      da: 0.005 + Math.random() * 0.015,
+      vy: 0.05 + Math.random() * 0.15
+    }));
+  }
+  function frame(){
+    ctx.clearRect(0,0,w,h);
+    for (const s of stars){
+      s.a += s.da;
+      const alpha = 0.35 + Math.abs(Math.sin(s.a)) * 0.65;
+      ctx.beginPath();
+      ctx.arc(s.x, s.y, s.r, 0, Math.PI*2);
+      ctx.fillStyle = `rgba(220,210,255,${alpha})`;
+      ctx.shadowColor = 'rgba(192,132,252,0.7)';
+      ctx.shadowBlur = 8;
+      ctx.fill();
+      s.y += s.vy;
+      if (s.y > h) { s.y = 0; s.x = Math.random() * w; }
+    }
+    requestAnimationFrame(frame);
+  }
+  window.addEventListener('resize', resize);
+  resize(); frame();
+})();
+
+/* ---------- Welcome floating sparkles ---------- */
+(function welcomeSparkles(){
+  const c = document.getElementById('welcomeSparkles');
+  if (!c) return;
+  for (let i = 0; i < 16; i++){
+    const s = document.createElement('span');
+    s.className = 'sparkle';
+    s.style.left = (Math.random() * 100) + '%';
+    s.style.top = (60 + Math.random() * 40) + '%';
+    s.style.animationDelay = (Math.random() * 6) + 's';
+    s.style.animationDuration = (4 + Math.random() * 5) + 's';
+    c.appendChild(s);
+  }
+})();
+
+/* ---------- Router (simple hash) ---------- */
+const ROUTES = ['welcome','home','booking','rewards'];
+function showRoute(name, opts={}){
+  if (!ROUTES.includes(name)) name = 'welcome';
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  const el = document.getElementById(name);
+  if (el) el.classList.add('active');
+  // Navbar visibility
+  const nav = document.getElementById('navbar');
+  nav.style.display = (name === 'welcome') ? 'none' : 'block';
+  // Active link
+  document.querySelectorAll('.nav-link').forEach(a => {
+    a.classList.toggle('active', a.getAttribute('data-route') === name);
+  });
+  // Mobile menu close
+  document.getElementById('navLinks').classList.remove('open');
+  // Page-specific lifecycle
+  if (name === 'rewards') refreshRewardsView();
+  if (name === 'booking') updateLiveSummary();
+  if (!opts.noScroll) window.scrollTo({ top: 0, behavior: 'smooth' });
+  if (location.hash !== '#' + name) history.replaceState(null, '', '#' + name);
+}
+window.addEventListener('hashchange', () => {
+  const name = (location.hash || '#welcome').replace('#','');
+  showRoute(name);
+});
+document.addEventListener('click', (e) => {
+  const a = e.target.closest('[data-route]');
+  if (!a) return;
+  const route = a.getAttribute('data-route');
+  if (!route) return;
+  e.preventDefault();
+  showRoute(route);
+});
+// Initial route
+const initial = (location.hash || '#welcome').replace('#','');
+showRoute(initial, { noScroll: true });
+
+/* ---------- Mobile nav toggle ---------- */
+document.getElementById('navToggle').addEventListener('click', () => {
+  document.getElementById('navLinks').classList.toggle('open');
+});
+
+/* =========================================================
+   BOOKING — Multi-step form, validation, localStorage
+========================================================= */
+const form = document.getElementById('bookingForm');
+const stepsEl = document.getElementById('steps');
+const panels = form.querySelectorAll('.step-panel');
+const backBtn = document.getElementById('backBtn');
+const nextBtn = document.getElementById('nextBtn');
+const confirmBtn = document.getElementById('confirmBtn');
+let currentStep = 1;
+const TOTAL_STEPS = 4;
+
+// Disable past dates
+const dateInput = form.querySelector('[name="date"]');
+const today = new Date(); today.setHours(0,0,0,0);
+const todayISO = today.toISOString().split('T')[0];
+dateInput.min = todayISO;
+
+// Live updates
+form.addEventListener('input', updateLiveSummary);
+form.addEventListener('change', updateLiveSummary);
+
+function getValues(){
+  const fd = new FormData(form);
+  const data = {};
+  fd.forEach((v,k) => data[k] = (v||'').toString().trim());
+  return data;
+}
+
+function updateLiveSummary(){
+  const d = getValues();
+  const rows = [
+    ['Name', d.fullName],
+    ['Phone', d.phone],
+    ['Email', d.email],
+    ['Service', d.service],
+    ['Stylist', d.stylist],
+    ['Date', d.date ? formatDate(d.date) : ''],
+    ['Time', d.time]
+  ];
+  const live = document.getElementById('liveSummary');
+  const filled = rows.filter(r => r[1]);
+  if (filled.length === 0){
+    live.innerHTML = '<div class="summary-empty">Your selections will appear here as you fill the form.</div>';
+    return;
+  }
+  live.innerHTML = rows.map(([k,v]) => `
+    <div class="summary-row">
+      <span class="k">${k}</span>
+      <span class="v">${v ? escapeHtml(v) : '—'}</span>
+    </div>
+  `).join('');
+}
+
+function showStep(n){
+  currentStep = Math.min(Math.max(1,n), TOTAL_STEPS);
+  panels.forEach(p => p.style.display = (Number(p.dataset.panel) === currentStep) ? 'block' : 'none');
+  // Step indicator
+  stepsEl.querySelectorAll('.step').forEach(s => {
+    const num = Number(s.dataset.step);
+    s.classList.toggle('active', num === currentStep);
+    s.classList.toggle('complete', num < currentStep);
+  });
+  stepsEl.querySelectorAll('.step-bar').forEach((b, i) => {
+    b.classList.toggle('complete', i < currentStep - 1);
+  });
+  // Buttons
+  backBtn.disabled = currentStep === 1;
+  nextBtn.style.display = currentStep < TOTAL_STEPS ? 'inline-flex' : 'none';
+  confirmBtn.style.display = currentStep === TOTAL_STEPS ? 'inline-flex' : 'none';
+  if (currentStep === TOTAL_STEPS) renderConfirmSummary();
+  // Scroll into view (within page)
+  document.querySelector('.form-card').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function renderConfirmSummary(){
+  const d = getValues();
+  const rows = [
+    ['Name', d.fullName],
+    ['Phone', d.phone],
+    ['Email', d.email],
+    ['Service', d.service],
+    ['Stylist', d.stylist],
+    ['Date', d.date ? formatDate(d.date) : ''],
+    ['Time', d.time],
+    ['Loyalty ID', d.loyaltyId || 'Will be created automatically'],
+    ['Notes', d.notes || '—']
+  ];
+  document.getElementById('confirmSummary').innerHTML = rows.map(([k,v]) => `
+    <div class="summary-row">
+      <span class="k">${k}</span>
+      <span class="v">${escapeHtml(v || '—')}</span>
+    </div>
+  `).join('');
+}
+
+/* ----- Validation ----- */
+function setError(name, on){
+  const f = form.querySelector(`[data-field="${name}"]`);
+  if (f) f.classList.toggle('has-error', !!on);
+}
+function clearAllErrors(){
+  form.querySelectorAll('.field').forEach(f => f.classList.remove('has-error'));
+}
+
+function validateStep(n){
+  clearAllErrors();
+  const d = getValues();
+  let firstError = null;
+  function fail(name){
+    if (!firstError) firstError = name;
+    setError(name, true);
+  }
+  if (n === 1){
+    if (!d.fullName || d.fullName.length < 2) fail('fullName');
+    if (!/^\d{10}$/.test(d.phone)) fail('phone');
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.email)) fail('email');
+  }
+  if (n === 2){
+    if (!d.service) fail('service');
+    if (!d.stylist) fail('stylist');
+  }
+  if (n === 3){
+    if (!d.date || new Date(d.date) < today) fail('date');
+    if (!d.time) fail('time');
+  }
+  if (firstError){
+    const el = form.querySelector(`[data-field="${firstError}"]`);
+    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    return false;
+  }
+  return true;
+}
+
+backBtn.addEventListener('click', () => showStep(currentStep - 1));
+nextBtn.addEventListener('click', () => {
+  if (validateStep(currentStep)) showStep(currentStep + 1);
+});
+form.addEventListener('submit', (e) => {
+  e.preventDefault();
+  if (!validateStep(1) || !validateStep(2) || !validateStep(3)) return;
+  submitBooking();
+});
+
+/* ----- Submit ----- */
+function submitBooking(){
+  const d = getValues();
+  // Save booking
+  const bookings = loadJSON('galaxy-salon-bookings', []);
+  const booking = { ...d, createdAt: Date.now() };
+  bookings.push(booking);
+  saveJSON('galaxy-salon-bookings', bookings);
+
+  // Stamp card logic
+  const cards = loadJSON('galaxy-salon-cards', []);
+  let card = null;
+  if (d.loyaltyId){
+    card = cards.find(c => c.id.toLowerCase() === d.loyaltyId.toLowerCase());
+  }
+  if (!card){
+    card = cards.find(c => c.phone === d.phone);
+  }
+  if (!card){
+    card = {
+      id: generateCardId(),
+      name: d.fullName,
+      phone: d.phone,
+      email: d.email,
+      stamps: 0,
+      history: [],
+      createdAt: Date.now(),
+    };
+    cards.push(card);
+  }
+  // Increment (cap at 10)
+  if (card.stamps < 10){
+    card.stamps += 1;
+  }
+  card.history.unshift({
+    date: d.date,
+    service: d.service,
+    stylist: d.stylist,
+    time: d.time,
+    at: Date.now()
+  });
+  saveJSON('galaxy-salon-cards', cards);
+  saveJSON('galaxy-salon-active-card-id', card.id);
+
+  // Modal
+  showConfirmModal(d, card);
+}
+
+function showConfirmModal(d, card){
+  const rows = [
+    ['Name', d.fullName],
+    ['Service', d.service],
+    ['Stylist', d.stylist],
+    ['Date', formatDate(d.date)],
+    ['Time', d.time],
+    ['Card ID', card.id]
+  ];
+  document.getElementById('modalSummary').innerHTML = rows.map(([k,v]) => `
+    <div class="summary-row">
+      <span class="k">${k}</span>
+      <span class="v">${escapeHtml(v)}</span>
+    </div>
+  `).join('');
+  document.getElementById('confirmModal').classList.add('open');
+}
+
+document.getElementById('bookAnotherBtn').addEventListener('click', () => {
+  document.getElementById('confirmModal').classList.remove('open');
+  form.reset();
+  clearAllErrors();
+  showStep(1);
+  updateLiveSummary();
+});
+
+/* Initialize step 1 */
+showStep(1);
+
+/* =========================================================
+   REWARDS — Stamp card, tiers, history, redemption, refer
+========================================================= */
+const lookupPanel = document.getElementById('lookupPanel');
+const cardDisplay = document.getElementById('cardDisplay');
+const lookupInput = document.getElementById('lookupInput');
+const lookupMsg = document.getElementById('lookupMsg');
+const findBtn = document.getElementById('findBtn');
+const newCardToggle = document.getElementById('newCardToggle');
+const createForm = document.getElementById('createForm');
+const createBtn = document.getElementById('createBtn');
+const switchCardBtn = document.getElementById('switchCardBtn');
+
+newCardToggle.addEventListener('click', () => createForm.classList.toggle('open'));
+
+findBtn.addEventListener('click', () => {
+  const q = (lookupInput.value || '').trim();
+  if (!q){ lookupMsg.textContent = 'Please enter a Card ID or mobile number.'; return; }
+  const cards = loadJSON('galaxy-salon-cards', []);
+  const found = cards.find(c =>
+    c.id.toLowerCase() === q.toLowerCase() ||
+    c.phone === q
+  );
+  if (!found){
+    lookupMsg.textContent = 'No card found. You can create a new one below.';
+    return;
+  }
+  lookupMsg.textContent = '';
+  saveJSON('galaxy-salon-active-card-id', found.id);
+  refreshRewardsView();
+});
+
+createBtn.addEventListener('click', () => {
+  const name = document.getElementById('newName').value.trim();
+  const phone = document.getElementById('newPhone').value.trim();
+  if (!name || !/^\d{10}$/.test(phone)){
+    lookupMsg.textContent = 'Please enter a valid name and 10-digit phone.';
+    return;
+  }
+  lookupMsg.textContent = '';
+  const cards = loadJSON('galaxy-salon-cards', []);
+  let card = cards.find(c => c.phone === phone);
+  if (!card){
+    card = {
+      id: generateCardId(),
+      name, phone, email: '',
+      stamps: 0, history: [], createdAt: Date.now()
+    };
+    cards.push(card);
+    saveJSON('galaxy-salon-cards', cards);
+  }
+  saveJSON('galaxy-salon-active-card-id', card.id);
+  refreshRewardsView();
+  showToast('Your stamp card has been created.');
+});
+
+switchCardBtn.addEventListener('click', () => {
+  saveJSON('galaxy-salon-active-card-id', null);
+  refreshRewardsView();
+});
+
+function refreshRewardsView(){
+  const activeId = loadJSON('galaxy-salon-active-card-id', null);
+  const cards = loadJSON('galaxy-salon-cards', []);
+  const card = cards.find(c => c.id === activeId);
+  if (!card){
+    lookupPanel.style.display = 'block';
+    cardDisplay.style.display = 'none';
+    return;
+  }
+  lookupPanel.style.display = 'none';
+  cardDisplay.style.display = 'block';
+  renderCard(card);
+}
+
+function tierFor(stamps){
+  if (stamps >= 8) return { key: 'elite', label: 'Galaxy Elite', reward: 'Free signature service of your choice.' };
+  if (stamps >= 4) return { key: 'nebula', label: 'Nebula', reward: '20% off + complimentary hair wash.' };
+  return { key: 'stardust', label: 'Stardust', reward: 'Welcome gift: 10% off your next visit.' };
+}
+
+function renderCard(card){
+  document.getElementById('cardId').textContent = card.id;
+  document.getElementById('cardHolder').textContent = card.name;
+
+  // Stamps
+  const grid = document.getElementById('stampGrid');
+  grid.innerHTML = '';
+  for (let i = 0; i < 10; i++){
+    const s = document.createElement('div');
+    s.className = 'stamp' + (i < card.stamps ? ' filled' : '');
+    s.innerHTML = i < card.stamps ? '✦' : '✦';
+    grid.appendChild(s);
+  }
+
+  // Progress
+  const pct = Math.min(100, (card.stamps / 10) * 100);
+  document.getElementById('progressFill').style.width = pct + '%';
+  document.getElementById('progressText').textContent = `${card.stamps} / 10 visits completed`;
+
+  // Tier badge
+  const t = tierFor(card.stamps);
+  const badge = document.getElementById('tierBadge');
+  badge.classList.remove('tier-stardust','tier-nebula','tier-elite');
+  badge.classList.add('tier-' + t.key);
+  document.getElementById('tierLabel').textContent = t.label;
+
+  // Tier cards
+  const order = ['stardust','nebula','elite'];
+  document.querySelectorAll('.tier-card').forEach(el => {
+    const k = el.dataset.tier;
+    const idx = order.indexOf(k);
+    const myThreshold = [0,4,8][idx];
+    const unlocked = card.stamps >= myThreshold;
+    el.classList.toggle('unlocked', unlocked);
+    el.classList.toggle('current', t.key === k);
+    const lock = el.querySelector('.lock');
+    if (unlocked && t.key === k){
+      lock.textContent = 'Current Tier';
+    } else if (unlocked){
+      lock.textContent = 'Unlocked';
+    } else {
+      lock.textContent = `${myThreshold - card.stamps} more visits to unlock`;
+    }
+  });
+
+  // Tier-up burst detection
+  const lastTier = loadJSON('galaxy-salon-last-tier-' + card.id, null);
+  if (lastTier && lastTier !== t.key){
+    triggerBurst();
+    showToast(`Tier upgraded — welcome to ${t.label}.`);
+  }
+  saveJSON('galaxy-salon-last-tier-' + card.id, t.key);
+
+  // History
+  const tl = document.getElementById('timeline');
+  if (!card.history || card.history.length === 0){
+    tl.innerHTML = '<div class="empty-history">Your visits will appear here after your first booking.</div>';
+  } else {
+    tl.innerHTML = card.history.map(h => `
+      <div class="timeline-item">
+        <div class="date">${escapeHtml(formatDate(h.date))} · ${escapeHtml(h.time || '')}</div>
+        <div class="svc">${escapeHtml(h.service || 'Visit')}</div>
+        <div style="color:var(--text-faint); font-size:13px;">with ${escapeHtml(h.stylist || 'our team')}</div>
+      </div>
+    `).join('');
+  }
+
+  // Refer
+  const referCode = 'REF-' + card.id.replace('GSC-', '');
+  document.getElementById('referCode').textContent = referCode;
+  document.getElementById('shareWaBtn').onclick = () => {
+    const msg = `Join me at Galaxy Salon. Use my referral ${referCode} when you book and we both earn a bonus stamp.`;
+    window.open('https://wa.me/?text=' + encodeURIComponent(msg), '_blank');
+  };
+  document.getElementById('copyLinkBtn').onclick = async () => {
+    const link = `${location.origin}${location.pathname}#rewards?ref=${referCode}`;
+    try{
+      await navigator.clipboard.writeText(link);
+      showToast('Referral link copied to clipboard.');
+    } catch{
+      showToast('Unable to copy. Long-press to copy: ' + link);
+    }
+  };
+
+  // Redeem
+  document.getElementById('redeemBtn').onclick = () => openRedeemModal(card);
+}
+
+/* ---------- Redeem ---------- */
+function openRedeemModal(card){
+  const t = tierFor(card.stamps);
+  document.getElementById('redeemTitle').textContent = `${t.label} Reward Unlocked`;
+  document.getElementById('redeemReward').textContent = t.reward;
+  const code = `GALAXY-${t.label.toUpperCase().replace(/\s+/g,'')}-${randomCode(4)}`;
+  document.getElementById('redeemCode').textContent = code;
+  document.getElementById('redeemModal').classList.add('open');
+  document.getElementById('redeemConfirmBtn').onclick = () => confirmRedeem(card);
+  document.getElementById('redeemCancelBtn').onclick = () => {
+    document.getElementById('redeemModal').classList.remove('open');
+  };
+}
+function confirmRedeem(card){
+  card.stamps = 0;
+  const cards = loadJSON('galaxy-salon-cards', []);
+  const idx = cards.findIndex(c => c.id === card.id);
+  if (idx >= 0){ cards[idx] = card; saveJSON('galaxy-salon-cards', cards); }
+  saveJSON('galaxy-salon-last-tier-' + card.id, 'stardust');
+  document.getElementById('redeemModal').classList.remove('open');
+  triggerBurst();
+  showToast('Reward redeemed. A new journey begins.');
+  refreshRewardsView();
+}
+
+/* ---------- Burst / Toast helpers ---------- */
+function triggerBurst(){
+  const burst = document.getElementById('burst');
+  burst.innerHTML = '';
+  const cx = window.innerWidth / 2;
+  const cy = window.innerHeight / 2;
+  for (let i = 0; i < 60; i++){
+    const b = document.createElement('span');
+    b.className = 'b';
+    b.style.left = cx + 'px';
+    b.style.top  = cy + 'px';
+    const angle = Math.random() * Math.PI * 2;
+    const dist  = 120 + Math.random() * 320;
+    b.style.setProperty('--tx', Math.cos(angle) * dist + 'px');
+    b.style.setProperty('--ty', Math.sin(angle) * dist + 'px');
+    const palette = ['#c084fc','#e040fb','#a855f7','#f5d27a'];
+    const col = palette[Math.floor(Math.random()*palette.length)];
+    b.style.background = col;
+    b.style.boxShadow = `0 0 14px ${col}`;
+    burst.appendChild(b);
+  }
+  burst.classList.add('active');
+  setTimeout(() => burst.classList.remove('active'), 1500);
+}
+function showToast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(showToast._t);
+  showToast._t = setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+/* =========================================================
+   Helpers
+========================================================= */
+function loadJSON(key, fallback){
+  try { const v = localStorage.getItem(key); return v == null ? fallback : JSON.parse(v); }
+  catch { return fallback; }
+}
+function saveJSON(key, val){
+  try { localStorage.setItem(key, JSON.stringify(val)); } catch {}
+}
+function generateCardId(){
+  return 'GSC-' + String(Math.floor(10000 + Math.random() * 90000));
+}
+function randomCode(n){
+  const s = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  let out = '';
+  for (let i=0;i<n;i++) out += s[Math.floor(Math.random()*s.length)];
+  return out;
+}
+function formatDate(iso){
+  if (!iso) return '';
+  try {
+    const d = new Date(iso);
+    return d.toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
+  } catch { return iso; }
+}
+function escapeHtml(s){
+  return String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+}
+
+/* Initial summary render */
+updateLiveSummary();
+
+</script>
+</body>
+</html>
+
